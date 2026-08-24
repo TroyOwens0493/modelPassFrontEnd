@@ -4,6 +4,7 @@
     import Chat from "./chat/Chat.svelte";
     import AuthRedirect from "./auth/AuthRedirect.svelte";
     import Credits from "./billing/Credits.svelte";
+    import WalletPrototype from "./billing/WalletPrototype.svelte";
     import UserProfile from "./pages/UserProfile.svelte";
     import UnAuthenticated from "./UnAuthenticated.svelte";
     import { createRouter } from "./router";
@@ -13,7 +14,7 @@
 
     type AuthStatus = "checking" | "authenticated" | "unauthenticated" | "error";
 
-    const publicRoutes = new Set(["/no-auth", "/login", "/signup", "/auth/callback"]);
+    const publicRoutes = new Set(["/no-auth", "/login", "/signup", "/auth/callback", "/credits/prototype"]);
 
     const router = createRouter([
         { path: "/", component: Home },
@@ -23,6 +24,7 @@
         { path: "/signup", component: AuthRedirect },
         { path: "/auth/callback", component: Home },
         { path: "/credits", component: Credits },
+        { path: "/credits/prototype", component: WalletPrototype },
         { path: "/profile", component: UserProfile },
         { path: "/no-auth", component: UnAuthenticated },
         { path: "*", component: Home },
@@ -39,7 +41,8 @@
     let showSidebar = $derived(
         $currentRoute !== "/login" &&
         $currentRoute !== "/signup" &&
-        $currentRoute !== "/profile",
+        $currentRoute !== "/profile" &&
+        $currentRoute !== "/credits/prototype",
     );
 
     /** Verifies the current WorkOS session before protected content mounts. */
