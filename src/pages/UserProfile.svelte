@@ -160,10 +160,6 @@
             <span>Email</span>
             <strong>{user?.email ?? 'Loading...'}</strong>
           </div>
-          <div class="settings-row">
-            <span>Account</span>
-            <strong>WorkOS managed</strong>
-          </div>
         </div>
       </section>
 
@@ -220,10 +216,6 @@
       </section>
 
       <section class="usage-strip" aria-label="Usage summary">
-        <div>
-          <span>Credits used</span>
-          <strong>{billingBalance ? billingBalance.creditsUsed.toLocaleString() : '—'}</strong>
-        </div>
         <div>
           <span>Tokens used</span>
           <strong>{billingBalance ? billingBalance.tokensUsed.toLocaleString() : '—'}</strong>
@@ -653,7 +645,7 @@
 
   .usage-strip {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     overflow: hidden;
   }
 
@@ -661,10 +653,6 @@
     display: grid;
     gap: 3px;
     padding: 14px 16px;
-  }
-
-  .usage-strip div + div {
-    border-left: 1px solid rgba(255, 240, 220, 0.05);
   }
 
   .usage-strip span {
@@ -721,13 +709,5 @@
       width: 100%;
     }
 
-    .usage-strip {
-      grid-template-columns: 1fr;
-    }
-
-    .usage-strip div + div {
-      border-top: 1px solid rgba(255, 240, 220, 0.05);
-      border-left: none;
-    }
   }
 </style>
