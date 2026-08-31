@@ -79,11 +79,11 @@
     });
 
     /** Identifies the API error returned when a user cannot afford a response. */
-    function isInsufficientCreditsError(error: unknown) {
+    function isInsufficientBalanceError(error: unknown) {
         return (
             error instanceof Error &&
             "code" in error &&
-            error.code === "INSUFFICIENT_CREDITS"
+            error.code === "INSUFFICIENT_BALANCE"
         );
     }
 
@@ -162,9 +162,9 @@
             await appendMessage(activeChatId, modelMessage);
             await refreshBilling();
         } catch (error) {
-            if (isInsufficientCreditsError(error)) {
+            if (isInsufficientBalanceError(error)) {
                 flashMessage =
-                    "You don't have enough credits. Add credits to continue.";
+                    "Your Balance cannot cover this model's minimum response. Add funds or choose a less expensive model.";
                 return;
             }
 

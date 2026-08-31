@@ -3,8 +3,7 @@
     import Home from "./Home.svelte";
     import Chat from "./chat/Chat.svelte";
     import AuthRedirect from "./auth/AuthRedirect.svelte";
-    import Credits from "./billing/Credits.svelte";
-    import WalletPrototype from "./billing/WalletPrototype.svelte";
+    import Balance from "./billing/Balance.svelte";
     import UserProfile from "./pages/UserProfile.svelte";
     import UnAuthenticated from "./UnAuthenticated.svelte";
     import { createRouter } from "./router";
@@ -14,7 +13,7 @@
 
     type AuthStatus = "checking" | "authenticated" | "unauthenticated" | "error";
 
-    const publicRoutes = new Set(["/no-auth", "/login", "/signup", "/auth/callback", "/credits/prototype"]);
+    const publicRoutes = new Set(["/no-auth", "/login", "/signup", "/auth/callback"]);
 
     const router = createRouter([
         { path: "/", component: Home },
@@ -23,8 +22,7 @@
         { path: "/login", component: AuthRedirect },
         { path: "/signup", component: AuthRedirect },
         { path: "/auth/callback", component: Home },
-        { path: "/credits", component: Credits },
-        { path: "/credits/prototype", component: WalletPrototype },
+        { path: "/credits", component: Balance },
         { path: "/profile", component: UserProfile },
         { path: "/no-auth", component: UnAuthenticated },
         { path: "*", component: Home },
@@ -42,7 +40,7 @@
         $currentRoute !== "/login" &&
         $currentRoute !== "/signup" &&
         $currentRoute !== "/profile" &&
-        $currentRoute !== "/credits/prototype",
+        $currentRoute !== "/credits",
     );
 
     /** Verifies the current WorkOS session before protected content mounts. */
@@ -111,8 +109,6 @@
                 {#key $currentRoute}
                     <Chat chatId={routeChatId} />
                 {/key}
-            {:else if CurrentRoute === WalletPrototype}
-                <WalletPrototype goto={router.goto} />
             {:else}
                 <CurrentRoute />
             {/if}

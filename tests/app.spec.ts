@@ -2,55 +2,13 @@ import { expect, test, type Page } from '@playwright/test'
 
 const billingSummary = {
   balance: {
-    creditBalance: 475,
-    creditsUsed: 25,
-    tokensUsed: 12_000,
+    availableUsd: '4.75',
+    holdUsd: '0.25',
+    frozen: false,
   },
-  packages: [
-    {
-      id: 'starter',
-      name: 'Starter',
-      credits: 100,
-      price: '$5.00',
-      highlight: false,
-      checkoutAvailable: true,
-    },
-    {
-      id: 'plus',
-      name: 'Plus',
-      credits: 500,
-      price: '$20.00',
-      highlight: true,
-      checkoutAvailable: true,
-    },
-    {
-      id: 'pro',
-      name: 'Pro',
-      credits: 1_200,
-      price: '$40.00',
-      highlight: false,
-      checkoutAvailable: true,
-    },
-  ],
-  transactions: [
-    {
-      id: 'transaction_1',
-      type: 'purchase',
-      credits: 500,
-      balanceAfter: 500,
-      description: 'Plus credit package',
-      createdAt: '2026-07-15T12:00:00.000Z',
-    },
-    {
-      id: 'transaction_2',
-      type: 'usage',
-      credits: -25,
-      balanceAfter: 475,
-      description: 'GPT response',
-      createdAt: '2026-07-15T12:05:00.000Z',
-    },
-  ],
-  fulfillmentEnabled: true,
+  activeHolds: [{ id: 'hold_1', amountUsd: '0.25', createdAt: '2026-08-30T00:00:00.000Z' }],
+  deposit: { minimumUsd: '5.00', maximumUsd: '500.00', currency: 'USD', fundingFeeNonrefundable: true },
+  checkoutEnabled: true,
 }
 
 const modelOptions = [
@@ -337,20 +295,16 @@ test('profile saves the selected default model', async ({ page }) => {
   await expect(page.getByText('Preferences saved')).toBeVisible()
 })
 
-test('credits page and sidebar show persisted accounting values', async ({ page }) => {
+test('Balance page and sidebar show persisted accounting values', async ({ page }) => {
   await mockAuthenticatedBilling(page)
 
   await page.goto('/credits')
 
-  await expect(page.getByRole('heading', { name: 'Credits', exact: true })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Choose a credit package' })).toBeVisible()
-  await expect(page.getByText('475 credits left')).toBeVisible()
-  await expect(page.getByText('Plus credit package')).toBeVisible()
-  await expect(page.getByText('GPT response')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Buy Starter package' })).toBeEnabled()
+  await expect(page.getByRole('heading', { name: '$4.75' })).toBeVisible()
+  await expect(page.getByText('$0.25 temporarily held for one response')).toBeVisible()
 })
 
-test('credits page preserves the current balance during background refreshes', async ({ page }) => {
+test('Balance page preserves the current Balance during background refreshes', async ({ page }) => {
   let delayBilling = false
   let signalRefreshStarted: () => void = () => undefined
   let releaseRefresh: () => void = () => undefined
@@ -380,20 +334,18 @@ test('credits page preserves the current balance during background refreshes', a
   })
 
   await page.goto('/credits?checkout=success')
-  await expect(page.getByLabel('Credit balance')).toContainText('475')
+  await expect(page.getByRole('heading', { name: '$4.75' })).toBeVisible()
 
   delayBilling = true
   await refreshStarted
 
-  await expect(page.getByLabel('Credit balance')).toContainText('475')
-  await expect(page.getByText('475 credits left')).toBeVisible()
-  await expect(page.getByText('Loading billing information…')).toHaveCount(0)
-  await expect(page.getByText('Loading credits…')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: '$4.75' })).toBeVisible()
+  await expect(page.getByText('Loading Balance…')).toHaveCount(0)
 
   releaseRefresh()
 })
 
-test('signed-out credits page redirects before loading billing', async ({ page }) => {
+test('signed-out Balance page redirects before loading billing', async ({ page }) => {
   let billingRequests = 0
   await page.route('**/auth/me', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 100))
@@ -410,12 +362,12 @@ test('signed-out credits page redirects before loading billing', async ({ page }
   expect(billingRequests).toBe(0)
 })
 
-test('profile shows the current balance and token usage without a credits-used row', async ({ page }) => {
+test('profile shows the current Balance without exposing Usage Charges', async ({ page }) => {
   await mockAuthenticatedBilling(page)
 
   await page.goto('/profile')
 
-  await expect(page.getByText('475 credits left')).toHaveCount(2)
+  await expect(page.getByText('$4.75 Balance')).toHaveCount(2)
   await expect(page.getByText('Credits used', { exact: true })).toHaveCount(0)
-  await expect(page.getByText('12,000', { exact: true })).toBeVisible()
+  await expect(page.getByText('Tokens used', { exact: true })).toHaveCount(0)
 })
