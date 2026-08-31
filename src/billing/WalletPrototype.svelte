@@ -1,8 +1,16 @@
 <script lang="ts">
   // PROTOTYPE — the selected customer wallet direction on /credits/prototype.
-  let deposit = $state(25);
+  let { goto }: { goto?: (path: string) => void } = $props();
+  let deposit = $state<number | undefined>(25);
   let showDeposit = $state(false);
   let returnedFromCheckout = $state(false);
+  let depositIsValid = $derived(
+    typeof deposit === "number" &&
+      Number.isFinite(deposit) &&
+      deposit >= 5 &&
+      deposit <= 500 &&
+      Math.abs(deposit * 100 - Math.round(deposit * 100)) < 1e-9,
+  );
 
   const params = new URLSearchParams(window.location.search);
   const hasHold = params.get("hold") !== "none";
@@ -14,7 +22,10 @@
 <section class="prototype-shell">
   <div class="prototype-flag">Throwaway wallet prototype · no real payments</div>
   <main class="wallet">
-    <header><a href="/chat">← Chat</a><span>Model Pass</span></header>
+    <header>
+      <a href="/chat" onclick={(event) => { event.preventDefault(); goto?.("/chat"); }}>← Chat</a>
+      <span>Model Pass</span>
+    </header>
 
     {#if returnedFromCheckout}
       <div class="notice" role="status">
@@ -44,11 +55,19 @@
         <p>Choose any amount from $5.00 to $500.00.</p>
         <label>Deposit <span>$</span><input type="number" min="5" max="500" step="0.01" bind:value={deposit} /></label>
         <div class="receipt">
-          <span>Deposit</span><b>${deposit.toFixed(2)}</b>
-          <span>Funding fee</span><b>${((deposit * 0.05 + 0.5) / 0.95).toFixed(2)}</b>
+          <span>Deposit</span><b>{depositIsValid ? `$${deposit?.toFixed(2)}` : "—"}</b>
+          <span>Funding fee</span><b>{depositIsValid ? `$${(((deposit ?? 0) * 0.05 + 0.5) / 0.95).toFixed(2)}` : "—"}</b>
           <span>Tax</span><b>Calculated by Polar</b>
         </div>
-        <button class="primary wide" onclick={() => { returnedFromCheckout = true; showDeposit = false; }}>Continue to Polar checkout</button>
+        <button
+          class="primary wide"
+          disabled={!depositIsValid}
+          onclick={() => {
+            if (!depositIsValid) return;
+            returnedFromCheckout = true;
+            showDeposit = false;
+          }}
+        >Continue to Polar checkout</button>
         <small>The Deposit becomes spendable Balance after Model Pass confirms payment. Funding fee and tax are not added to Balance.</small>
       </section>
     {/if}

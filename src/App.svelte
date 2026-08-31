@@ -111,6 +111,8 @@
                 {#key $currentRoute}
                     <Chat chatId={routeChatId} />
                 {/key}
+            {:else if CurrentRoute === WalletPrototype}
+                <WalletPrototype goto={router.goto} />
             {:else}
                 <CurrentRoute />
             {/if}

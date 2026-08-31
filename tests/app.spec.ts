@@ -410,12 +410,12 @@ test('signed-out credits page redirects before loading billing', async ({ page }
   expect(billingRequests).toBe(0)
 })
 
-test('profile uses the same dynamic balance and usage totals', async ({ page }) => {
+test('profile shows the current balance and token usage without a credits-used row', async ({ page }) => {
   await mockAuthenticatedBilling(page)
 
   await page.goto('/profile')
 
   await expect(page.getByText('475 credits left')).toHaveCount(2)
-  await expect(page.getByText('25', { exact: true })).toBeVisible()
+  await expect(page.getByText('Credits used', { exact: true })).toHaveCount(0)
   await expect(page.getByText('12,000', { exact: true })).toBeVisible()
 })
