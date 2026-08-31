@@ -19,14 +19,14 @@
             chat.title.toLowerCase().includes(normalizedSearchQuery),
         ),
     );
-    let creditLabel = $derived(
+    let balanceLabel = $derived(
         $billingStore.summary
-            ? `${$billingStore.summary.balance.creditBalance.toLocaleString()} credits left`
+            ? `$${$billingStore.summary.balance.availableUsd} Balance`
             : $billingStore.loading
-                ? "Loading credits…"
+                ? "Loading Balance…"
                 : $billingStore.unauthenticated
-                    ? "Sign in to view credits"
-                    : "Credits unavailable",
+                    ? "Sign in to view Balance"
+                    : "Balance unavailable",
     );
 
     /** Opens an empty conversation. */
@@ -113,7 +113,7 @@
         <span class="avatar">{initials}</span>
         <span class="profile-copy">
             <span class="profile-name">{displayName}</span>
-            <span class="profile-credits">{creditLabel}</span>
+            <span class="profile-balance">{balanceLabel}</span>
         </span>
     </button>
 </aside>

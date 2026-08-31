@@ -200,7 +200,7 @@ button {
 }
 
 .profile-name,
-.profile-credits {
+.profile-balance {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -212,7 +212,7 @@ button {
   font-weight: 500;
 }
 
-.profile-credits {
+.profile-balance {
   color: #7c7163;
   font-size: 11px;
 }

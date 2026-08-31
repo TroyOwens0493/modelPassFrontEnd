@@ -38,11 +38,11 @@
   $: displayName = user?.name || [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.email || 'User';
   $: initials = (displayName || 'U').split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
   $: billingBalance = $billingStore.summary?.balance;
-  $: creditLabel = billingBalance
-    ? `${billingBalance.creditBalance.toLocaleString()} credits left`
+  $: balanceLabel = billingBalance
+    ? `$${billingBalance.availableUsd} Balance`
     : $billingStore.loading
-      ? 'Loading credits…'
-      : 'Credits unavailable';
+      ? 'Loading Balance…'
+      : 'Balance unavailable';
 
   async function savePreferences() {
     if (!user) return;
@@ -126,7 +126,7 @@
       <div class="avatar small">{initials}</div>
       <div>
         <strong>{displayName}</strong>
-        <span>{creditLabel}</span>
+        <span>{balanceLabel}</span>
       </div>
     </div>
   </aside>
@@ -207,19 +207,12 @@
         {/if}
       </section>
 
-      <section class="credits-mini">
+      <section class="balance-mini">
         <div>
-          <h2>{creditLabel}</h2>
+          <h2>{balanceLabel}</h2>
           <p>Available for usage across supported models</p>
         </div>
-        <a href="/credits">Manage credits</a>
-      </section>
-
-      <section class="usage-strip" aria-label="Usage summary">
-        <div>
-          <span>Tokens used</span>
-          <strong>{billingBalance ? billingBalance.tokensUsed.toLocaleString() : '—'}</strong>
-        </div>
+        <a href="/credits">Manage Balance</a>
       </section>
 
       {#if errorMessage}
@@ -433,8 +426,7 @@
 
   .identity-card,
   .settings-card,
-  .credits-mini,
-  .usage-strip {
+  .balance-mini {
     border: 1px solid var(--line);
     border-radius: 14px;
     background: var(--panel);
@@ -611,7 +603,7 @@
     font-weight: 650;
   }
 
-  .credits-mini {
+  .balance-mini {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -619,20 +611,20 @@
     padding: 16px 18px;
   }
 
-  .credits-mini h2 {
+  .balance-mini h2 {
     margin: 0;
     color: #e8ddcf;
     font-size: 13.5px;
     font-weight: 600;
   }
 
-  .credits-mini p {
+  .balance-mini p {
     margin: 2px 0 0;
     color: var(--muted);
     font-size: 12px;
   }
 
-  .credits-mini a {
+  .balance-mini a {
     flex-shrink: 0;
     border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
     border-radius: 9px;
@@ -641,28 +633,6 @@
     font-size: 13px;
     font-weight: 650;
     text-decoration: none;
-  }
-
-  .usage-strip {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    overflow: hidden;
-  }
-
-  .usage-strip div {
-    display: grid;
-    gap: 3px;
-    padding: 14px 16px;
-  }
-
-  .usage-strip span {
-    color: var(--muted);
-    font-size: 12px;
-  }
-
-  .usage-strip strong {
-    color: #e8ddcf;
-    font-size: 15px;
   }
 
   .sign-out {
@@ -692,14 +662,14 @@
 
   @media (max-width: 560px) {
     .identity-card,
-    .credits-mini,
+    .balance-mini,
     .settings-row,
     .save-row {
       align-items: flex-start;
       flex-direction: column;
     }
 
-    .credits-mini a,
+    .balance-mini a,
     .save-button {
       width: 100%;
       text-align: center;

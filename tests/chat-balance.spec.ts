@@ -20,14 +20,14 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-test('chat shows an out-of-credits message when the backend rejects usage', async ({ page }) => {
+test('chat shows a low-Balance message when the backend rejects usage', async ({ page }) => {
   await page.route('**/chats/response', async (route) => {
     await route.fulfill({
       status: 402,
       contentType: 'application/json',
       body: JSON.stringify({
-        error: 'Your balance is too low for this request. Add credits to continue.',
-        code: 'INSUFFICIENT_CREDITS',
+        error: "Your Balance is too low for this model's minimum response. Add funds to continue.",
+        code: 'INSUFFICIENT_BALANCE',
       }),
     })
   })
@@ -37,6 +37,6 @@ test('chat shows an out-of-credits message when the backend rejects usage', asyn
   await page.getByRole('button', { name: 'Send message' }).click()
 
   await expect(page.getByRole('alert')).toHaveText(
-    "You don't have enough credits. Add credits to continue.",
+    "Your Balance cannot cover this model's minimum response. Add funds or choose a less expensive model.",
   )
 })
